@@ -57,7 +57,7 @@ Lỗi được ghi vào thao tác đang chạy để BILLmanager tự chạy l�
 ## Đã kiểm thử
 
 1. CI: chạy chính chương trình module như BILLmanager chạy, với BILLmanager mô phỏng (CSDL SQLite có các cột của BILLmanager, `mgrctl` giả) và User API giả có trạng thái: đặt mua + thanh toán + kích hoạt, chạy lại không đặt lần hai, tìm sản phẩm theo tham số/Product map/tên nội bộ, hoá đơn chưa trả rồi chạy lại, gia hạn mỗi kỳ một lần, tạm ngưng theo đúng nhóm, đổi biểu giá và hoàn tác, đồng bộ, đóng.
-2. OTE: Chưa chạy trên OTE.
+2. OTE: 27/12/2026, sản phẩm 3557 (AMD MI355X), chu kỳ 1 tháng: `open`, `sync_item`, `prolong`, `suspend` (tắt nguồn), `resume` (bật nguồn), `close` đều chạy được với OTE API thật.
 
 ## Giấy phép
 
