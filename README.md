@@ -1,13 +1,23 @@
-# HiTechCloud Dedicated Server & Colocation for BILLmanager 6
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="HiTechCloud Dedicated Server for BILLmanager: BILLmanager 6 processing module that orders HiTechCloud Dedicated Server for your tariffs"></p>
 
-[Tiếng Việt](README.vi.md) · Part of the [HiTechCloud modules for BILLmanager](https://github.com/hitechcloudvn/hitechcloud-billmanager-core)
+# HiTechCloud Dedicated Server for BILLmanager
 
-ISPsystem BILLmanager 6 processing module **`pmhitechclouddedicated`** that resells HiTechCloud Dedicated Server & Colocation (Dedicated Server VN/VX1/Singapore, Bare Metal GPU, Colocation) from [my.hitechcloud.vn](https://my.hitechcloud.vn) through the public User API. Your customers order and pay in your BILLmanager; the module orders the service on your HiTechCloud reseller account and pays it from your account credit.
+**English** · [Tiếng Việt](README.vi.md)
+
+Processing module `pmhitechclouddedicated` for ISPsystem BILLmanager 6. It lets a hosting provider resell HiTechCloud Dedicated Server VN, VX1 and Singapore, Bare Metal GPU and Colocation: customers order and pay in BILLmanager, the module orders the service on the provider's [my.hitechcloud.vn](https://my.hitechcloud.vn) account through the public User API and pays it from credit. The shared code is [hitechcloud-billmanager-core](https://github.com/hitechcloudvn/hitechcloud-billmanager-core), already bundled in the release zip.
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/hitechcloud-billmanager-dedicated-en.pptx), [PDF](docs/presentation/hitechcloud-billmanager-dedicated-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the processing module does: Order and payment; Tariff mapping; Renewal once per period; Status sync; Suspend by power; Errors become tasks"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Order paid → Tariff resolved → Ordered and paid → Server handed over"></p>
 
 ## Install
 
-1. Download `hitechcloud-billmanager-dedicated-vX.Y.Z.zip` from [Releases](../../releases), check it against `SHA256SUMS`, unzip it on the BILLmanager server and run `sh hitechcloud-billmanager-dedicated/install.sh` as root. It needs `php-cli` 8.1+ with `pdo_mysql`, `simplexml`, `dom` and `proc_open`; it copies `processing/pmhitechclouddedicated`, `etc/xml/billmgr_mod_pmhitechclouddedicated.xml` and `lib/hitechcloud-billmanager-dedicated/` into `/usr/local/mgr5` and clears the BILLmanager XML cache.
-2. *Products → Product types → Add*: internal name **`hitechclouddedicated`** (recommended; it has no mandatory fields) — or use the standard type `dedic`, `colocation`, which may ask for type-specific fields when a service is opened.
+1. Download `hitechcloud-billmanager-dedicated-vX.Y.Z.zip` from [Releases](https://github.com/hitechcloudvn/hitechcloud-billmanager-dedicated/releases), check it against `SHA256SUMS`, unzip it on the BILLmanager server and run `sh hitechcloud-billmanager-dedicated/install.sh` as root. It needs `php-cli` 8.1+ with `pdo_mysql`, `simplexml`, `dom` and `proc_open`; it copies `processing/pmhitechclouddedicated`, `etc/xml/billmgr_mod_pmhitechclouddedicated.xml` and `lib/hitechcloud-billmanager-dedicated/` into `/usr/local/mgr5` and clears the BILLmanager XML cache.
+2. *Products → Product types → Add*: internal name **`hitechclouddedicated`** (recommended; it has no mandatory fields), or use the standard type `dedic`, `colocation`, which may ask for type-specific fields when a service is opened.
 3. *Integration → Processing modules → Add → HiTechCloud Dedicated Server & Colocation*. Fill the settings below; *Check connection* calls `GET /details`.
 4. Create your tariffs of that product type with this processing module, then link each tariff to a HiTechCloud product (next section).
 
@@ -40,15 +50,15 @@ Config option ids (operating system, location…) come from `GET /order/{product
 |---|---|---|
 | `open` | `POST /order/{product}` + `POST /invoice/{id}/credit`; upstream id stored as `hitechcloud_service_id`, a retry never orders twice | `hitechclouddedicated.open` (the open function of the product type) |
 | `prolong` | `POST /service/{id}/renew` + credit, once per expiry date | `service.postprolong` |
-| `suspend` / `resume` | powers the server off / on (`POST /service/{id}/poweroff|poweron`) | `service.postsuspend` / `service.postresume` |
+| `suspend` / `resume` | powers the server off / on (`POST /service/{id}/poweroff\|poweron`) | `service.postsuspend` / `service.postresume` |
 | `setparam` | tariff change → `POST /service/{id}/upgrade` (+ credit); refused → `service.changepricelist.rollback`. Add-on changes are not forwarded | `service.postsetparam` |
 | `close` | `POST /service/{id}/cancel` (end of period or immediately) | `service.postclose` |
 | `sync_item` | `GET /service/{id}` → parameters `hitechcloud_status`, `hitechcloud_next_due` | `service.saveparam` |
-| `check_connection` / `tune_connection` | `GET /details` / select lists of the settings form | — |
+| `check_connection` / `tune_connection` | `GET /details` / select lists of the settings form | n/a |
 
 Errors are written to the running operation so BILLmanager retries them; configuration errors (and errors after 10 attempts) switch it to manual and open a task for the module's department.
 
-## Limitations (honest)
+## Limitations
 
 1. **Not run on a real BILLmanager** (commercial software; the trial needs a dedicated server, none was available). Built from ISPsystem's documentation and PHP example, tested with the protocol simulation and on OTE (below). Test on your BILLmanager with the OTE environment first.
 2. Unsupported actions fail with a clear message instead of pretending to succeed; the upstream service is billed to your HiTechCloud account from its creation.
@@ -62,3 +72,7 @@ Errors are written to the running operation so BILLmanager retries them; configu
 ## License
 
 MIT
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
